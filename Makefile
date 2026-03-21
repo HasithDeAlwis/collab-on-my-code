@@ -1,7 +1,7 @@
 # Development Environment Makefile
 # Run 'make help' to see all available commands
 
-.PHONY: help dev-start dev-stop dev-restart dev-status dev-logs dev-clean dev-destroy dev-reset dev-shell dev-psql dev-backup dev-restore dev-test dev-setup
+.PHONY: help dev-start dev-stop dev-restart dev-status dev-logs dev-clean dev-destroy dev-reset dev-shell dev-psql dev-backup dev-restore dev-test dev-setup api-start
 
 # Default target
 .DEFAULT_GOAL := help
@@ -157,3 +157,14 @@ dev-env: ## Show environment information
 	@echo "  make dev-psql     # Connect to database"
 	@echo "  make dev-logs     # View logs"
 	@echo "  make dev-status   # Check health"
+
+api-start: ## Start the Flask API (ensures database is running)
+	@echo "$(BLUE)Starting Flask API...$(NC)"
+	@echo "$(YELLOW)Ensuring database is running...$(NC)"
+	@docker-compose -f $(COMPOSE_FILE) up -d postgres
+	@sleep 2
+	@docker-compose -f $(COMPOSE_FILE) exec -T postgres pg_isready -U $(DB_USER) -d $(DB_NAME) && echo "$(GREEN)✓ PostgreSQL is ready$(NC)" || (echo "$(RED)✗ PostgreSQL failed to start$(NC)" && exit 1)
+	@echo "$(GREEN)✓ Database is ready$(NC)"
+	@echo "$(BLUE)Starting Flask application...$(NC)"
+	@cd py-api && uv run flask --app main run --debug --host 0.0.0.0 --port 5050
+

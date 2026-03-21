@@ -7,6 +7,3 @@ rooms_bp = Blueprint(
     template_folder="templates",
     static_folder="static",
 )
-
-# Import routes to register them with the blueprint
-from . import routes
